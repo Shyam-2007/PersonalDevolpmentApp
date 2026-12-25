@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addWater, removeWater } from "./actions";
-import { readDayNutrition, readDayWater } from "./queries";
+import { readDayNutrition, readDayWater } from "./day";
 
 const id = "11111111-1111-4111-8111-111111111111";
 /** Stands in for the database: remembers every call and answers with these rows. */

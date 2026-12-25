@@ -235,25 +235,3 @@ export async function logSavedMeal(input: { id: string; meal: Meal; date?: DateS
     return added.map((r) => r.id);
   });
 }
-
-// Water, for Physique Today and Home ----------------------------------------------
-
-/** Adds water in fluid ounces and returns the new row's id, which removeWater takes for undo. */
-export async function addWater(ounces: number, date?: DateString) {
-  return runAction(async () => {
-    const { db } = await requireUser();
-    if (typeof ounces !== "number" || !Number.isFinite(ounces) || ounces <= 0 || ounces > 200) throw new UserError("Enter between 1 and 200 ounces.");
-    const row = await db.from("water_logs").insert({ date: await checkDate(date), ounces }).select("id").single().then(must);
-    refresh();
-    return row.id;
-  });
-}
-
-export async function removeWater(id: string) {
-  return runAction(async () => {
-    const { db } = await requireUser();
-    await db.from("water_logs").delete().eq("id", checkId(id)).then(check);
-    refresh();
-    return null;
-  });
-}
