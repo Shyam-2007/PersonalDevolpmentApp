@@ -28,6 +28,7 @@ const paths = {
   camera: "M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 100-7 3.5 3.5 0 000 7z",
   trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
   edit: "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
 } as const;
 

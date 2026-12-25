@@ -44,7 +44,14 @@ export async function setNow(page: Page, now: string) {
 export async function screenshot(page: Page, name: string, { fullPage = true } = {}) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator(".animate-pulse")).toHaveCount(0);
-  await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage, animations: "disabled" });
+  // A window as tall as the page puts the fixed bar at the end, where it covers nothing.
+  const before = page.viewportSize()!;
+  if (fullPage) {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: before.width, height: Math.max(before.height, height) });
+  }
+  await page.screenshot({ path: `docs/screenshots/${name}.png`, animations: "disabled" });
+  if (fullPage) await page.setViewportSize(before);
 }
 
 /** Phone is the default size. Use this for the 1280-pixel check. */
