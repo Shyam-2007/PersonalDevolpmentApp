@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { createContext, Suspense, useContext, useMemo, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { NoticeProvider } from "@/components/ui/notice";
 import { GoalsSheet } from "./goals-sheet";
@@ -23,6 +23,12 @@ function BarItem({ href, title, icon, active, onClick }: Item) {
 }
 
 const plusLook = "mx-1.5 flex size-14 shrink-0 items-center justify-center rounded-[18px] bg-peach text-on-pastel";
+/** Opens the food choices, which live on the Food page. Keeps the day when an earlier one is open. */
+function FoodPlus({ onFood }: { onFood: boolean }) {
+  const date = useSearchParams().get("date");
+  const href = onFood && date ? `/physique/food?date=${encodeURIComponent(date)}&add=1` : "/physique/food?add=1";
+  return <Link href={href} aria-label="Add food" className={plusLook}><Icon name="plus" size={26} /></Link>;
+}
 const goalPaths = ["/honors", "/ai", "/philosophy"];
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -44,8 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
     { href: "/physique/workout", title: "Workout", icon: "dumbbell", active: within("/physique/workout") },
     { href: "/physique/check-in", title: "Check-in", icon: "clipboard", active: within("/physique/check-in") },
   ];
-  // The link opens the food choices, which live on the Food page.
-  const foodPlus = <Link href="/physique/food?add=1" aria-label="Add food" className={plusLook}><Icon name="plus" size={26} /></Link>;
+  const foodPlus = <Suspense fallback={<span className={plusLook} />}><FoodPlus onFood={within("/physique/food")} /></Suspense>;
   const logPlus = <button type="button" aria-label="Log something" aria-haspopup="dialog" onClick={value.openLog} className={plusLook}><Icon name="plus" size={26} /></button>;
   const bar = (items: [Item, Item, Item, Item], plus: ReactNode, name: string, look: string) => (
     <nav aria-label={name}

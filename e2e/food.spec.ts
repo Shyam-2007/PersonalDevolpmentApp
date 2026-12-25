@@ -161,8 +161,9 @@ test("past days open, and food is added to the day shown", async ({ page }) => {
   await sheet(page).getByRole("button", { name: "Add to Snack" }).click();
   await sheet(page).getByRole("button", { name: "Done" }).click();
   await expect(card(page, "Snack")).toContainText("1 medium");
-  const { data } = await db.from("food_logs").select("date").eq("food_name", "Banana").not("food_id", "is", null).throwOnError();
-  expect(data).toEqual([{ date: "2027-02-11" }]);
+  const { data } = await db.from("food_logs").select("date").eq("food_name", "Banana").order("date").throwOnError();
+  // The one just added, and the sample's own banana, which stays on its day.
+  expect(data).toEqual([{ date: "2027-02-11" }, { date: "2027-02-12" }]);
   await page.getByLabel("Showing Thu, Feb 11").fill("2027-02-03");
   await expect(page).toHaveURL("/physique/food?date=2027-02-03");
   await expect(page.getByText("Nothing logged this day")).toBeVisible();

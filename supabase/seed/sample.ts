@@ -48,7 +48,8 @@ async function physique(db: Db, day: Day, at: At) {
     add(i, "lunch", "Chicken biryani, typical", 450, 900 * k, 62, 98, 28);
     add(i, "dinner", "Salmon, cooked", 250, 960 * k, 74, 92, 31);
   }
-  ok(await db.from("food_logs").insert(foods));
+  const listed = ok(await db.from("foods").select("id, name").in("name", [...new Set(foods.map((f) => f.food_name))]));
+  ok(await db.from("food_logs").insert(foods.map((f) => ({ ...f, food_id: listed.find((x) => x.name === f.food_name)?.id ?? null }))));
 
   ok(await db.from("water_logs").insert([
     ...Array.from({ length: 7 }, () => ({ date: day(0), ounces: 8 })),
