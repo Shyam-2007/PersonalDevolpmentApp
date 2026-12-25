@@ -6,12 +6,14 @@ import type { DateString } from "@/lib/dates";
 import { getNow } from "@/lib/dates/now";
 import { check, must, runAction, UserError } from "@/lib/db/result";
 import { requireUser, type Db } from "@/lib/db/server";
+import { foodAiProvider, identifyFood } from "./ai";
+import { MAX_NOTE, type SeenFood } from "./ai/types";
 import { parseBarcode } from "./barcode";
 import { isDate } from "./day";
 import { checkFood, isMeal, MAX_GRAMS, pickNutrition, portion, relog, roundGrams, type Food, type FoodInput, type FoodLog, type Meal } from "./nutrition";
 import { lookUpProduct, readProduct, type Lookup } from "./open-food-facts";
 import { readSavedMeals } from "./queries";
-import { rankFoods, searchWords } from "./search";
+import { dishWords, matchDish, rankFoods, searchWords } from "./search";
 
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const refresh = () => revalidatePath("/", "layout");
@@ -175,6 +177,57 @@ export async function findBarcode(text: string, shortUs = false) {
       if (jar.has("test-now")) return { status: "unavailable" };
     }
     return lookUpProduct(barcode);
+  });
+}
+
+// Food photos -------------------------------------------------------------------
+
+export type SeenDish = SeenFood & { /** Set only when the food list has a food with every word. */ match: Food | null; others: Food[] };
+export type PhotoResult = { status: "found"; dishes: SeenDish[]; /** Cooking oil, which a photo cannot show. */ oil: Food | null } | { status: "nothing" | "off" | "unavailable" };
+
+/** Asks the AI what is on the plate and looks each name up in the food list. The photo is not kept, and nothing is saved here. */
+export async function identifyPhoto(form: FormData) {
+  return runAction(async (): Promise<PhotoResult> => {
+    const { db } = await requireUser();
+    const [photo, note] = [form.get("photo"), form.get("note")];
+    if (!(photo instanceof File) || photo.size === 0 || photo.size > 5_000_000) throw new UserError("That photo did not work. Try another one.");
+    const bytes = new Uint8Array(await photo.arrayBuffer());
+    if (bytes[0] !== 0xff || bytes[1] !== 0xd8) throw new UserError("That photo did not work. Try another one.");
+    if (!(await foodAiProvider())) return { status: "off" };
+    let seen: SeenFood[];
+    try {
+      seen = await identifyFood(bytes, typeof note === "string" ? note.trim().slice(0, MAX_NOTE) : "");
+    } catch (error) {
+      // Only the reason goes in the log. The photo, the note and the key never do.
+      console.error("Food photo:", error instanceof SyntaxError ? "The answer was not JSON." : error instanceof Error ? error.message : "failed");
+      return { status: "unavailable" };
+    }
+    if (!seen.length) return { status: "nothing" };
+    const oil = await db.from("foods").select("*").is("owner_id", null).eq("name", "Olive or cooking oil").maybeSingle().then(check);
+    const dishes = await Promise.all(seen.map(async (dish): Promise<SeenDish> => {
+      const words = dishWords(dish.name);
+      if (!words.length) return { ...dish, match: null, others: [] };
+      // Words hold only letters and digits, so they are safe in this pattern.
+      const foods = await db.from("foods").select("*").or(words.map((w) => `name.ilike.%${w}%`).join(",")).limit(1000).then(must);
+      return { ...dish, ...matchDish(foods, dish.name) };
+    }));
+    return { status: "found", dishes, oil };
+  });
+}
+
+/** Logs the foods confirmed after a photo, all or none. The numbers come from the food list. Returns the new ids for undo. */
+export async function addPhotoFoods(input: { items: { foodId: string; grams: number }[]; meal: Meal; date?: DateString }) {
+  return runAction(async () => {
+    const { db } = await requireUser();
+    if (!Array.isArray(input.items) || !input.items.length || input.items.length > 30) throw new UserError("Add at least one food.");
+    const [meal, date] = [checkMeal(input.meal), await checkDate(input.date)];
+    const rows = await Promise.all(input.items.map(async (item) => {
+      const [food, grams] = [await findFood(db, item.foodId), checkGrams(item.grams)];
+      return { date, meal, food_id: food.id, food_name: food.name, grams, ...portion(food, grams), entry_method: "photo" as const };
+    }));
+    const added = await db.from("food_logs").insert(rows).select("id").then(must);
+    refresh();
+    return added.map((r) => r.id);
   });
 }
 

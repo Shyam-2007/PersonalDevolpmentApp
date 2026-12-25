@@ -44,7 +44,7 @@ test("the main screen shows the day, and works on a laptop", async ({ page }) =>
   await expect(page.getByText("1,855 of 2,650 kcal, 122 g protein")).toBeVisible();
   await expect(card(page, "Breakfast").getByText("4 idlis")).toBeVisible();
   await expect(card(page, "Dinner")).toContainText("About 58 g of protein to go");
-  await expect(page.getByText(/photo/i)).toHaveCount(0);
+  for (const name of ["Search", "Photo", "Barcode", "Saved"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(1);
   await whole(page, "food-main");
   // Without scripts the browser keeps the loading shapes that the server sends first.
   const plain = await page.context().browser()!.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState(), viewport: page.viewportSize()!, deviceScaleFactor: 2, baseURL: new URL(page.url()).origin });
@@ -70,8 +70,9 @@ test("a four-item breakfast is logged from search and its totals match the food 
   // The + in the bar opens the choices, and closing them drops the address.
   await page.getByRole("link", { name: "Add food" }).click();
   await expect(page).toHaveURL("/physique/food?add=1");
-  await expect(sheet(page).getByRole("button")).toHaveCount(4);
-  await expect(sheet(page).getByText(/photo/i)).toHaveCount(0);
+  // Close, then the four ways to add.
+  await expect(sheet(page).getByRole("button")).toHaveCount(5);
+  for (const name of [/^Search/, /^Photo/, /^Barcode/, /^Saved meals/]) await expect(sheet(page).getByRole("button", { name })).toHaveCount(1);
   await part(page, "food-add");
   await page.keyboard.press("Escape");
   await expect(sheet(page)).toHaveCount(0);

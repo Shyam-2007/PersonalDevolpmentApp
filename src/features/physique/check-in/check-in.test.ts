@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import type { CheckIn, Stats } from "./data";
 import { standing } from "./data";
-import { fitWithin } from "./shrink";
+import { fitWithin } from "@/lib/physique/shrink";
 import { periodWords, summaryText } from "./summary";
 
 vi.mock("server-only", () => ({}));

@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon";
 import { Column, Columns, Page } from "@/components/ui/page";
 import { addDays, mediumDate, type DateString } from "@/lib/dates";
 import { AddSheet, Bookmark, type Step } from "./add-sheet";
+import type { ProviderName } from "./ai/types";
 import { isDate } from "./day";
 import { meals, portionText, summary, total, whole, type Meal } from "./nutrition";
 import type { LoggedFood } from "./queries";
@@ -64,11 +65,11 @@ function MealCard({ meal, label, logs, open, emptyText, onToggle, onAdd, onOpen,
 }
 
 const tiles = [
-  { at: "search", title: "Search", color: "bg-peach" }, { at: "barcode", title: "Barcode", color: "bg-blue" }, { at: "saved", title: "Saved", color: "bg-mint" },
+  { at: "search", title: "Search", color: "bg-peach" }, { at: "photo", title: "Photo", color: "bg-lilac" }, { at: "barcode", title: "Barcode", color: "bg-blue" }, { at: "saved", title: "Saved", color: "bg-mint" },
 ] as const;
 
-export function FoodScreen({ day, today, logs, target, defaultMeal }: {
-  day: DateString; today: DateString; logs: LoggedFood[]; target: { calories: number; protein_g: number } | null; defaultMeal: Meal;
+export function FoodScreen({ day, today, logs, target, defaultMeal, foodAi }: {
+  day: DateString; today: DateString; logs: LoggedFood[]; target: { calories: number; protein_g: number } | null; defaultMeal: Meal; foodAi: ProviderName | null;
 }) {
   const router = useRouter();
   const params = useSearchParams();
@@ -113,11 +114,11 @@ export function FoodScreen({ day, today, logs, target, defaultMeal }: {
           <ButtonLink href="/physique/food" className="!min-h-12 shrink-0">Today</ButtonLink>
         </Card>
       )}
-      <div className="grid grid-cols-3 gap-2.5 lg:gap-4">
+      <div className="grid grid-cols-4 gap-2.5 lg:gap-4">
         {tiles.map((t) => (
           <button key={t.at} type="button" onClick={() => setChosen({ at: t.at, meal: defaultMeal })}
             className={`flex h-[76px] flex-col items-center justify-center gap-2 rounded-card text-small font-medium text-on-pastel ${t.color}`}>
-            {t.at === "saved" ? <Bookmark size={22} /> : <Icon name={t.at} size={22} strokeWidth={2} />}{t.title}
+            {t.at === "saved" ? <Bookmark size={22} /> : <Icon name={t.at === "photo" ? "camera" : t.at} size={22} strokeWidth={2} />}{t.title}
           </button>
         ))}
       </div>
@@ -133,7 +134,7 @@ export function FoodScreen({ day, today, logs, target, defaultMeal }: {
         <Column>{card(meals[1])}</Column>
         <Column>{meals.slice(2).map(card)}</Column>
       </Columns>
-      {step && <AddSheet step={step} go={setChosen} onClose={close} onLogged={show} date={isToday ? undefined : day} dayName={isToday ? undefined : mediumDate(day)} />}
+      {step && <AddSheet foodAi={foodAi} step={step} go={setChosen} onClose={close} onLogged={show} date={isToday ? undefined : day} dayName={isToday ? undefined : mediumDate(day)} />}
     </Page>
   );
 }

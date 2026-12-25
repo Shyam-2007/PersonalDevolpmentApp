@@ -10,7 +10,7 @@ import { useSave } from "@/components/ui/use-save";
 import type { ActionResult } from "@/lib/db/result";
 import { deletePhoto, photoLink, savePhoto } from "./actions";
 import type { PhotoView } from "./data";
-import { shrinkPhoto } from "./shrink";
+import { shrinkPhoto } from "@/lib/physique/shrink";
 
 const angles = [["front", "Front"], ["side", "Side"], ["back", "Back"]] as const;
 type Angle = (typeof angles)[number][0];

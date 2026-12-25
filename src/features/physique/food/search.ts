@@ -45,3 +45,22 @@ export function rankFoods<T extends Searchable>(foods: T[], query: string, limit
     .slice(0, limit)
     .map((r) => r.food);
 }
+
+const filler = new Set(["with", "and", "of", "the", "a", "an", "in", "on", "some", "or"]);
+/** Words from a dish name that say what it is. "Bowl of dal with rice" gives bowl, dal, rice. */
+export const dishWords = (name: string) => searchWords(split(name).filter((w) => !filler.has(w)).join(" "));
+
+/**
+ * Foods for a name the AI gave. `match` is set only when a food holds every word, because half a match,
+ * such as "grilled chicken" for "grilled salmon", would log the wrong food without anyone noticing.
+ */
+export function matchDish<T extends Searchable>(foods: T[], name: string): { match: T | null; others: T[] } {
+  const words = dishWords(name);
+  const full = rankFoods(foods, words.join(" "), 5);
+  if (full.length) return { match: full[0], others: full.slice(1) };
+  const partly = foods.flatMap((food) => {
+    const hits = words.filter((w) => (score(food, [w]) ?? 0) >= 5);
+    return hits.length ? [{ food, hits: hits.length, points: score(food, hits) ?? 0 }] : [];
+  }).sort((a, b) => b.hits - a.hits || b.points - a.points || a.food.name.localeCompare(b.food.name));
+  return { match: null, others: partly.slice(0, 4).map((p) => p.food) };
+}
