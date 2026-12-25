@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+/* Section 5 of docs/PLAN.md, "Tiles". */
+@theme {
+  --color-bg: #151616;
+  --color-card: #222424;
+  --color-input: #303333;
+  --color-track: #3a3d3d;
+  --color-line: #343737;
+  --color-text: #f4f4f0;
+  --color-muted: #b0b4b0;
+  --color-peach: #f6c7ae;
+  --color-lilac: #d2c5f3;
+  --color-mint: #bfe0c2;
+  --color-yellow: #f3e0a2;
+  --color-blue: #b4d8f2;
+  --color-on-pastel: #1c1d1c;
+  --color-on-pastel-muted: #3d403c;
+  --color-chart-carbs: #8fe0b0;
+  --color-chart-protein: #a585f2;
+  --color-chart-fat: #e8a02e;
+
+  --font-sans: var(--font-outfit), system-ui, sans-serif;
+
+  --text-title: 28px;
+  --text-title--line-height: 1.2;
+  --text-huge: 62px;
+  --text-huge--line-height: 1.05;
+  --text-mid: 34px;
+  --text-mid--line-height: 1.05;
+  --text-head: 17px;
+  --text-head--line-height: 1.35;
+  --text-body: 15px;
+  --text-body--line-height: 1.35;
+  --text-small: 13px;
+  --text-small--line-height: 1.35;
+
+  --radius-card: 28px;
+  --radius-button: 14px;
+  --radius-field: 12px;
+}
+
+@layer base {
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 15px;
+    line-height: 1.35;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled), [role="button"], summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+  input, textarea, select { color-scheme: dark; }
+  input[type="number"] { appearance: textfield; }
+  input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  dialog { color: inherit; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }

@@ -1,5 +1,6 @@
 # Personal Development App
 - Read docs/PLAN.md before any work. It is the source of truth.
+- Page builders: docs/FOUNDATION.md lists the shared code that already exists.
 - Section 12a lists limits that always apply. Never push, deploy, link or log in
   to a real service unless Shyam asks for that exact step.
 - During the overnight run, follow section 12d instead of asking questions.
