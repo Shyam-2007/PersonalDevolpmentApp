@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { calorieRing, minutesSlept, pastWeekCalories, sleepGoalOn, sleepInstants, sleepWeek } from ".";
+import { calorieRing, minutesSlept, pastWeekCalories, sleepGoalOn, sleepInstants, sleepWeek, weightChangeWords, weightSeries } from ".";
 
 const sum = (r: ReturnType<typeof calorieRing>) => r.parts.carbs + r.parts.protein + r.parts.fat;
 
@@ -68,5 +68,22 @@ describe("sleep", () => {
     const goals = [{ start_date: "2027-02-01" }];
     expect(sleepGoalOn(goals, "2027-01-31")).toBeNull();
     expect(sleepGoalOn(goals, "2027-02-01")).toEqual(goals[0]);
+  });
+});
+
+describe("weight graph", () => {
+  test("starts at the first weigh-in and averages only the days that have one", () => {
+    const points = weightSeries([{ date: "2027-02-08", weight: 176 }, { date: "2027-02-10", weight: 174 }], "2027-02-12", 50);
+    expect(points[0]).toEqual({ date: "2027-02-08", weight: 176, average: 176 });
+    expect(points[1]).toEqual({ date: "2027-02-09", weight: null, average: 176 });
+    expect(points[4]).toEqual({ date: "2027-02-12", weight: null, average: 175 });
+  });
+  test("a long gap leaves the average empty instead of guessing", () => {
+    const points = weightSeries([{ date: "2027-02-01", weight: 176 }], "2027-02-12", 50);
+    expect(points.at(-1)!.average).toBeNull();
+    expect(weightSeries([], "2027-02-12", 50)).toEqual([]);
+  });
+  test("change in words", () => {
+    expect([weightChangeWords(-0.66), weightChangeWords(1.2), weightChangeWords(-0.04)]).toEqual(["0.7 lb down", "1.2 lb up", "no change"]);
   });
 });

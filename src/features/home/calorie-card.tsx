@@ -62,7 +62,7 @@ export function CalorieCard({ eaten, target, everLogged }: {
                   <span className="font-semibold whitespace-nowrap">{number(r.grams)} g</span>
                 </div>
                 <ProgressBar value={r.grams} max={r.goal} color={colors[r.key]} label={r.name} />
-                <span className="text-small text-muted">{left >= 0 ? `${left} g to go` : `${-left} g over`}</span>
+                <span className="text-small text-muted">{left >= 0 ? `${number(left)} g to go` : `${number(-left)} g over`}</span>
               </div>
             );
           })}

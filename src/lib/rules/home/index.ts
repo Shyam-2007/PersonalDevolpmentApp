@@ -1,5 +1,6 @@
 import { addDays, dateOf, dateRange, daysBetween, instantAt, minutesOf, timeToMinutes, weekdayLetter, type DateString } from "@/lib/dates";
 import type { Row } from "@/lib/db/rows";
+import { averageWeight } from "@/lib/rules/physique";
 
 // Calorie circle -------------------------------------------------------------
 export type Macros = { kcal: number; carbs: number; protein: number; fat: number };
@@ -84,4 +85,21 @@ export function sleepGoalOn<T extends Pick<Row<"sleep_goals">, "start_date">>(go
 export function timeValue(instant: string): string {
   const m = minutesOf(instant);
   return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+// Weight ----------------------------------------------------------------------
+type WeighIn = Pick<Row<"body_weights">, "date" | "weight">;
+
+/** One point a day from the first weigh-in in the range to today: the 7-day average, and that day's weigh-in if there is one. */
+export function weightSeries(weights: WeighIn[], today: DateString, days: number) {
+  const first = weights.map((w) => w.date).filter((d) => d > addDays(today, -days) && d <= today).sort()[0];
+  if (!first) return [];
+  const byDate = new Map(weights.map((w) => [w.date, w.weight]));
+  return dateRange(first, daysBetween(first, today) + 1).map((date) => ({ date, weight: byDate.get(date) ?? null, average: averageWeight(weights, date) }));
+}
+
+/** "0.7 lb down" or "no change" */
+export function weightChangeWords(change: number): string {
+  const shown = Math.abs(change).toFixed(1);
+  return shown === "0.0" ? "no change" : `${shown} lb ${change < 0 ? "down" : "up"}`;
 }
