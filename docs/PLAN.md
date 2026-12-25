@@ -227,6 +227,7 @@ Every personal table also has `id`, `user_id`, `created_at` and `updated_at`. We
 Starter data sits next to this file in `data/`:
 
 - `foods.json`: 910 foods. Each row is `[name, unit, unit grams, kcal, protein, carbs, fat, source]`, with nutrition per 100 g. 65 are approximate standard foods (`s`). 845 come from the [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-). Entries with implausible fat values were already removed. No data licence was found for the databank, so keep it to private, personal use.
+- Added 2026-12-25, not in `foods.json`: 4,877 everyday foods from the USDA's survey food list (FNDDS 2021-2023, public domain), in `supabase/migrations/20261225000400_usda_foods.sql`. Their `source` is `usda`.
 - `exercises.json`: 776 exercises. Each row is `[id, name, primary muscles, secondary muscles, equipment]`, from the public domain [free-exercise-db](https://github.com/yuhonas/free-exercise-db).
 
 ## 8. Physique page

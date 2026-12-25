@@ -44,6 +44,20 @@ test("Gemini without a key asks nobody, and errors never hold the key", async ()
   await expect(askGemini(photo, "", fake({ candidates: [] }))).rejects.toThrow("no answer");
 });
 
+test("when Gemini is busy or does not answer, a second model is asked once", async () => {
+  vi.stubEnv("GEMINI_API_KEY", "made-up-key");
+  const good = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: answer }] } }] }));
+  const models = (ask: ReturnType<typeof fake>) => ask.mock.calls.map(([address]) => String(address).match(/models\/(.+):/)![1]);
+  const busy = fake({}).mockResolvedValueOnce(new Response("{}", { status: 503 })).mockResolvedValueOnce(good());
+  expect(await askGemini(photo, "", busy)).toBe(answer);
+  expect(new Set(models(busy)).size).toBe(2);
+  const slow = fake({}).mockRejectedValueOnce(new DOMException("Too slow", "TimeoutError")).mockResolvedValueOnce(good());
+  expect(await askGemini(photo, "", slow)).toBe(answer);
+  const wrongKey = fake({}, 403);
+  await expect(askGemini(photo, "", wrongKey)).rejects.toThrow("Gemini answered 403.");
+  expect(wrongKey).toHaveBeenCalledTimes(1);
+});
+
 test("Ollama is asked at its own address", async () => {
   vi.stubEnv("OLLAMA_URL", "http://127.0.0.1:9999");
   const ask = fake({ message: { content: answer } });

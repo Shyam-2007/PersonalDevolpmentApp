@@ -208,6 +208,11 @@ export async function identifyPhoto(form: FormData) {
       const words = dishWords(dish.name);
       if (!words.length) return { ...dish, match: null, others: [] };
       // Words hold only letters and digits, so they are safe in this pattern.
+      // Foods with every word are read first, so a long list can never push the right one past the row limit.
+      let every = db.from("foods").select("*");
+      for (const word of words) every = every.ilike("name", `%${word}%`);
+      const full = matchDish(await every.limit(1000).then(must), dish.name);
+      if (full.match) return { ...dish, ...full };
       const foods = await db.from("foods").select("*").or(words.map((w) => `name.ilike.%${w}%`).join(",")).limit(1000).then(must);
       return { ...dish, ...matchDish(foods, dish.name) };
     }));

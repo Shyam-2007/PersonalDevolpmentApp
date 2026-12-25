@@ -260,6 +260,8 @@ test("own foods can be made, found, changed and deleted", async ({ page }) => {
   await sheet(page).getByRole("button", { name: "Delete food" }).click();
   await sheet(page).getByRole("button", { name: "Delete", exact: true }).click();
   await expect(sheet(page).getByRole("region", { name: "Your foods" })).toHaveCount(0);
+  // The delete is saved on the server, so wait for it before leaving.
+  await expect.poll(async () => (await db.from("foods").select("id").not("owner_id", "is", null)).data).toEqual([]);
   await page.keyboard.press("Escape");
   // The day keeps the numbers it was logged with.
   await expect(card(page, "Snack")).toContainText("Homemade granola");
