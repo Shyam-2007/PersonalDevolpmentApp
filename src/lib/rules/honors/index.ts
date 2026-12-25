@@ -1,11 +1,10 @@
-// The Honors Club builder fills this in. Pure calculations only, no database calls.
-import type { GoalSummary } from "../types";
-import type { HonorsInput } from "./types";
+// Pure rules for the Honors Club page. Home and the Goals sheet use summarizeHonors too. No database calls.
 export type * from "./types";
-
-export function summarizeHonors(_input: HonorsInput): GoalSummary {
-  return {
-    next: { key: "stub", title: "Open Honors Club", detail: "", minutes: null, buttonLabel: null, href: "/honors", done: false },
-    progress: null,
-  };
-}
+export * from "./settings";
+export * from "./words";
+export * from "./checklist";
+export * from "./board";
+export * from "./meetings";
+export * from "./review";
+export * from "./handover";
+export { findNext, summarizeHonors, type HonorsNext, type HonorsNextKey } from "./next";
