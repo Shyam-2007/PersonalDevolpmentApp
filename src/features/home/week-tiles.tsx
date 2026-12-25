@@ -8,7 +8,8 @@ import { weekdayLetter, weekdayName } from "@/lib/dates";
 const number = (n: number) => n.toLocaleString("en-US");
 const look = "!gap-2 !p-4";
 
-export function PastWeekTile({ days, average, target }: { days: { date: string; kcal: number | null }[]; average: number | null; target: number }) {
+export function PastWeekTile({ days, average, target }: { days: { date: string; kcal: number | null; /** The target that day had. */ target: number }[]; average: number | null; target: number }) {
+  const changed = days.some((d) => d.target !== target);
   const any = days.some((d) => d.kcal !== null);
   return (
     <Card className={look}>
@@ -17,10 +18,10 @@ export function PastWeekTile({ days, average, target }: { days: { date: string; 
         <>
           <p className="text-[26px] leading-tight font-semibold">{average === null ? "–" : number(average)}</p>
           <p className="text-small text-muted">{average === null ? "no full day yet" : "calories a day"}</p>
-          <BarChart height={118} showValues={false} color="var(--color-peach)" limit={target} highlight={days[6].date}
-            summary={`Calories in the past 7 days. ${average === null ? "" : `Average ${number(average)} a day, without today. `}Target ${number(target)}.`}
-            bars={days.map((d) => ({ key: d.date, label: weekdayLetter(d.date), value: d.kcal, detail: `${weekdayName(d.date)}, ${d.kcal === null ? "not logged" : `${number(d.kcal)} kcal`}` }))} />
-          <p className="text-small text-muted">Target {number(target)}</p>
+          <BarChart height={118} showValues={false} color="var(--color-peach)" highlight={days[6].date}
+            summary={`Calories in the past 7 days. ${average === null ? "" : `Average ${number(average)} a day, without today. `}Target ${number(target)}${changed ? " now, and each day is drawn with the target it had" : ""}.`}
+            bars={days.map((d) => ({ key: d.date, label: weekdayLetter(d.date), value: d.kcal, limit: d.target, detail: `${weekdayName(d.date)}, ${d.kcal === null ? "not logged" : `${number(d.kcal)} of ${number(d.target)} kcal`}` }))} />
+          <p className="text-small text-muted">{changed ? "Target now" : "Target"} {number(target)}</p>
         </>
       ) : (
         <>

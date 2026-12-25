@@ -106,3 +106,37 @@ test("the export holds the saved data, and signing out locks everything", async 
   await page.goto("/export");
   await expect(page).toHaveURL("/login");
 });
+
+test("sleep saved from a page left open since yesterday goes to this morning", async ({ page }) => {
+  const { db } = await signInAs(page, "home-stale", { sample: false, now: "2027-02-13T16:30:00Z" });
+  await expect(page.getByText("These times are only a starting point.")).toBeVisible();
+  await setNow(page, "2027-02-14T16:30:00Z");
+  await page.getByRole("button", { name: "Save sleep" }).click();
+  await expect(page.getByText("How did you sleep?")).toHaveCount(0);
+  expect((await db.from("sleep_logs").select("wake_date")).data).toEqual([{ wake_date: "2027-02-14" }]);
+});
+
+test("the past 7 days keep the calorie target each day had", async ({ page }) => {
+  const { db } = await signInAs(page, "home-targets");
+  const { data: old } = await db.from("targets").select("*").order("start_date", { ascending: false }).limit(1).single().throwOnError();
+  await db.from("targets").insert({ ...old!, id: crypto.randomUUID(), start_date: "2027-02-11", calories: 2500 }).throwOnError();
+  await page.reload();
+  await expect(page.getByText("Target now 2,500")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Wednesday, .* of 2,650 kcal$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Thursday, .* of 2,500 kcal$/ })).toBeVisible();
+});
+
+test("the note after a practice week shows on its idea, and the time budget can be changed", async ({ page }) => {
+  const { db } = await signInAs(page, "home-notes");
+  await db.from("practices").update({ reflection: "I argued less this week.", closed_at: "2027-02-12T20:00:00Z" }).is("closed_at", null).throwOnError();
+  await page.goto("/philosophy/ideas");
+  await expect(page.getByText("How the week went")).toBeVisible();
+  await expect(page.getByText("I argued less this week.")).toBeVisible();
+  await page.goto("/philosophy");
+  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await page.getByLabel("Whole week with classes, minutes").fill("1200");
+  await page.getByLabel("Heavy week, minutes a day each").fill("15");
+  await page.getByRole("button", { name: "Save", exact: true }).last().click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect((await db.from("goal_settings").select("weekly_budget_minutes, heavy_daily_minutes").single()).data).toEqual({ weekly_budget_minutes: 1200, heavy_daily_minutes: 15 });
+});

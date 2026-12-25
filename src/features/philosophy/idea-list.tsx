@@ -15,9 +15,11 @@ const filters: { value: Filter; label: string }[] = [{ value: "all", label: "All
 const colors = { agree: "mint", disagree: "peach", unsure: "yellow" } as const;
 
 /** Idea cards, newest first, with filters. */
-export function IdeaList({ ideas, from, living, startBook }: {
+export function IdeaList({ ideas, from, living, startBook, notes }: {
   ideas: IdeaCard[]; from: IdeaBooks;
   living: { ideaId: string; line: string; /** "Day 4 of 7" */ status: string } | null;
+  /** Notes from finished practice weeks, newest first. */
+  notes: { id: string; ideaId: string; week: string; text: string }[];
   /** The book the address asks for. */
   startBook: string | null;
 }) {
@@ -61,6 +63,13 @@ export function IdeaList({ ideas, from, living, startBook }: {
                   <Tag color={colors[idea.stance]}>{stances.find((s) => s.value === idea.stance)!.label}</Tag>
                   {idea.why && <p className="min-w-0 flex-1 break-words text-muted">{idea.why}</p>}
                 </div>
+                {notes.filter((n) => n.ideaId === idea.id).map((n) => (
+                  <div key={n.id}>
+                    <h3 className="font-semibold">How the week went</h3>
+                    <p className="text-small text-muted">{n.week}</p>
+                    <p className="break-words whitespace-pre-line text-muted">{n.text}</p>
+                  </div>
+                ))}
                 {living?.ideaId === idea.id
                   ? <p className="flex min-h-11 items-center justify-center font-semibold text-muted">{living.status}</p>
                   : <LiveItButton ideaId={idea.id} current={living?.line ?? null} />}

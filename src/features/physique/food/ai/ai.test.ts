@@ -61,5 +61,6 @@ test("a dish is matched only when the food list has every word", () => {
   const salmon = matchDish(list, "grilled salmon");
   expect(salmon.match).toBeNull();
   expect(salmon.others.map((f) => f.name).sort()).toEqual(["Grilled chicken", "Salmon, cooked"]);
+  expect(matchDish([{ name: "Licorice", source: "standard", owner_id: null }], "rice")).toEqual({ match: null, others: [] });
   expect(matchDish(list, "pizza")).toEqual({ match: null, others: [] });
 });

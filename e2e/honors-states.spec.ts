@@ -177,7 +177,7 @@ test("a failed save says so, keeps the words, and a wrong address says not found
   await expect(card(page, "You").getByRole("checkbox", { name: "Keep these words" })).toBeVisible();
   await page.goto("/honors/events/not-an-id");
   await expect(page.getByText("In 21 days")).toHaveCount(0);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Nothing here" })).toBeVisible();
 });
 
 test("the week form and loading shapes", async ({ page, browser }) => {

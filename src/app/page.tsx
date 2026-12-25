@@ -16,7 +16,7 @@ import { getNow } from "@/lib/dates/now";
 import { must } from "@/lib/db/result";
 import { requireUser } from "@/lib/db/server";
 import { loadGoalSummaries } from "@/lib/goals";
-import { readDayNutrition, readDayWater, readTarget, readWeights } from "@/lib/physique/day";
+import { readDayNutrition, readDayWater, readTargets, readWeights } from "@/lib/physique/day";
 import { loadNextWorkout } from "@/lib/physique/workout/data";
 import { loadPlan } from "@/lib/plan";
 import { dayWord, dueWords, findMisfits, minutesPerDay, movedAtStopTime, nextAfterToday, summarizeToday } from "@/lib/rules/assignments";
@@ -30,8 +30,8 @@ const NOON = 12 * 60;
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { db } = await requireUser();
   const [{ log }, { today, minutes }] = await Promise.all([searchParams, getNow()]);
-  const [plan, eaten, water, target, workout, weights, week, anyFood, sleepLogs, sleepGoals, goals] = await Promise.all([
-    loadPlan(), readDayNutrition(), readDayWater(), readTarget(today), loadNextWorkout(), readWeights(today, GRAPH_DAYS + 7),
+  const [plan, eaten, water, targets, workout, weights, week, anyFood, sleepLogs, sleepGoals, goals] = await Promise.all([
+    loadPlan(), readDayNutrition(), readDayWater(), readTargets(dateRange(addDays(today, -6), 7)), loadNextWorkout(), readWeights(today, GRAPH_DAYS + 7),
     db.from("food_logs").select("date, kcal").gte("date", addDays(today, -6)).lte("date", today).then(must),
     db.from("food_logs").select("id").limit(1).then(must),
     db.from("sleep_logs").select("wake_date, asleep_at, awake_at").lte("wake_date", today).order("wake_date", { ascending: false }).limit(30).then(must),
@@ -39,6 +39,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
     loadGoalSummaries(),
   ]);
 
+  const target = targets.get(today) ?? null;
   const classwork = summarizeToday(plan);
   const ahead = nextAfterToday(plan);
   const lastSleep = sleepLogs[0];
@@ -57,7 +58,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <PageHeader title={weekdayName(today)} subtitle={monthDay(today)} />
       <Columns>
         <Column>
-          {!nights[0].logged && minutes < NOON && <SleepQuestion nights={nights} />}
+          {!nights[0].logged && minutes < NOON && <SleepQuestion nights={nights} known={lastSleep !== undefined} />}
           <ClassworkBlock
             hasAssignments={plan.assignments.length > 0}
             steps={classwork.steps.map(({ step, assignment }) => ({
@@ -88,7 +89,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </Column>
         <Column>
           <div className="grid grid-cols-2 gap-3 lg:gap-4">
-            <PastWeekTile days={calories.days} average={calories.average} target={target?.calories ?? 0} />
+            <PastWeekTile days={calories.days.map((d) => ({ ...d, target: targets.get(d.date)?.calories ?? target?.calories ?? 0 }))} average={calories.average} target={target?.calories ?? 0} />
             <NextWeekTile days={minutesPerDay(plan)} limit={plan.settings.daily_cap_minutes} />
           </div>
           <GoalsCard summaries={goals} />

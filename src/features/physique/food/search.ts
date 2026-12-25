@@ -56,10 +56,12 @@ export const dishWords = (name: string) => searchWords(split(name).filter((w) =>
  */
 export function matchDish<T extends Searchable>(foods: T[], name: string): { match: T | null; others: T[] } {
   const words = dishWords(name);
-  const full = rankFoods(foods, words.join(" "), 5);
+  const hit = (food: T, word: string) => split(food.name).map(stem).some((n) => n.startsWith(word));
+  // Letters inside a word do not count, or "rice" would find "licorice".
+  const full = rankFoods(foods.filter((food) => words.every((w) => hit(food, w))), words.join(" "), 5);
   if (full.length) return { match: full[0], others: full.slice(1) };
   const partly = foods.flatMap((food) => {
-    const hits = words.filter((w) => (score(food, [w]) ?? 0) >= 5);
+    const hits = words.filter((w) => hit(food, w));
     return hits.length ? [{ food, hits: hits.length, points: score(food, hits) ?? 0 }] : [];
   }).sort((a, b) => b.hits - a.hits || b.points - a.points || a.food.name.localeCompare(b.food.name));
   return { match: null, others: partly.slice(0, 4).map((p) => p.food) };

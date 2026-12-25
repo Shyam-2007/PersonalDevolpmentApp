@@ -23,7 +23,8 @@ export function SleepForm({ nights, start, pickDay = false, onDone }: {
   return (
     <form className="flex flex-col gap-3" onSubmit={(e) => {
       e.preventDefault();
-      save(() => saveSleep({ wakeDate: date, asleep, awake }), onDone);
+      // "Today" is decided by the server, so a page left open since yesterday still saves to the right morning.
+      save(() => saveSleep({ wakeDate: date === nights[0].date ? null : date, asleep, awake }), onDone);
     }}>
       {pickDay && (
         <SelectInput label="Morning of" value={date} onChange={(e) => {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export type Bar = { key: string; label: string; value: number | null; /** Read aloud and shown when tapped, such as "Monday, 140 min". */ detail: string };
+export type Bar = { key: string; label: string; value: number | null; /** Read aloud and shown when tapped, such as "Monday, 140 min". */ detail: string; /** A dashed line for this bar only, when the limit changes between days. */ limit?: number };
 
 /**
  * Small bar chart. A bar with no value shows a dash, never a zero. Tapping a bar picks it.
@@ -15,7 +15,7 @@ export function BarChart({ bars, summary, color, limit, highlight, selected, onS
   const [own, setOwn] = useState<string | null>(null);
   const picked = selected ?? own;
   const strong = picked ?? highlight;
-  const top = Math.max(1, limit ?? 0, ...bars.map((b) => b.value ?? 0));
+  const top = Math.max(1, limit ?? 0, ...bars.flatMap((b) => [b.value ?? 0, b.limit ?? 0]));
   const labelRoom = showValues ? 26 : 8;
   const plot = height - 32 - labelRoom;
   const y = (v: number) => (v / top) * plot;
@@ -31,6 +31,7 @@ export function BarChart({ bars, summary, color, limit, highlight, selected, onS
             <button key={b.key} type="button" aria-label={b.detail} aria-pressed={b.key === picked}
               onClick={() => (onSelect ? onSelect(b.key) : setOwn(own === b.key ? null : b.key))}
               className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              {b.limit !== undefined && <span className="pointer-events-none absolute inset-x-0 border-t-[1.5px] border-dashed border-muted" style={{ bottom: 32 + y(b.limit) }} />}
               {b.value === null ? (
                 <span className="mb-1 text-small text-muted">–</span>
               ) : (

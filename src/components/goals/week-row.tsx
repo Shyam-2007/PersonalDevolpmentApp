@@ -12,7 +12,7 @@ import type { Row } from "@/lib/db/rows";
 import { saveWeek } from "@/lib/goals/actions";
 import type { WeekPlan } from "@/lib/time-budget";
 
-type Settings = Pick<Row<"goal_settings">, "club_minutes" | "ai_minutes" | "philosophy_minutes" | "pages_per_day" | "heavy_daily_minutes">;
+type Settings = Pick<Row<"goal_settings">, "club_minutes" | "ai_minutes" | "philosophy_minutes" | "pages_per_day" | "heavy_daily_minutes" | "weekly_budget_minutes">;
 
 /** "Normal week" or "Heavy week" at the end of a goal page's first tab. `week` and `settings` come from loadWeek(). */
 export function WeekRow({ week, settings, detail }: { week: WeekPlan; settings: Settings; /** Such as "About 90 min for the club". */ detail: string }) {
@@ -42,12 +42,14 @@ function WeekForm({ week, settings, onDone }: { week: WeekPlan; settings: Settin
   const [ai, setAi] = useState(String(settings.ai_minutes));
   const [philosophy, setPhilosophy] = useState(String(settings.philosophy_minutes));
   const [pages, setPages] = useState(String(settings.pages_per_day));
+  const [heavy, setHeavy] = useState(String(settings.heavy_daily_minutes));
+  const [budget, setBudget] = useState(String(settings.weekly_budget_minutes));
   const { save, saving, error } = useSave();
   const n = (text: string) => (text.trim() === "" ? NaN : Number(text));
   return (
     <form className="flex flex-col gap-3" onSubmit={(e) => {
       e.preventDefault();
-      save(() => saveWeek({ mode, clubMinutes: n(club), aiMinutes: n(ai), philosophyMinutes: n(philosophy), pagesPerDay: n(pages) }), onDone);
+      save(() => saveWeek({ mode, clubMinutes: n(club), aiMinutes: n(ai), philosophyMinutes: n(philosophy), pagesPerDay: n(pages), heavyDailyMinutes: n(heavy), budgetMinutes: n(budget) }), onDone);
     }}>
       <p className="text-muted">
         Classes take {week.classMinutes.toLocaleString("en-US")} of {week.weeklyBudget.toLocaleString("en-US")} minutes
@@ -55,11 +57,13 @@ function WeekForm({ week, settings, onDone }: { week: WeekPlan; settings: Settin
       </p>
       <FilterChips label="Kind of week" layout="fill" value={mode} onChange={setMode}
         options={[{ value: "normal", label: "Normal" }, { value: "heavy", label: "Heavy" }]} />
-      <p className="text-small text-muted">Heavy asks for {settings.heavy_daily_minutes} minutes a day of AI and philosophy.</p>
+      <p className="text-small text-muted">Heavy asks for {settings.heavy_daily_minutes} minutes a day each of AI and philosophy.</p>
       <NumberInput label="Honors Club, minutes a week" value={club} onChange={(e) => setClub(e.target.value)} />
       <NumberInput label="AI, minutes a week" value={ai} onChange={(e) => setAi(e.target.value)} />
       <NumberInput label="Philosophy, minutes a week" value={philosophy} onChange={(e) => setPhilosophy(e.target.value)} />
       <NumberInput label="Pages a day" value={pages} onChange={(e) => setPages(e.target.value)} />
+      <NumberInput label="Heavy week, minutes a day each" value={heavy} onChange={(e) => setHeavy(e.target.value)} />
+      <NumberInput label="Whole week with classes, minutes" value={budget} onChange={(e) => setBudget(e.target.value)} />
       <FormError>{error}</FormError>
       <Button type="submit" variant="primary" disabled={saving}>{saving ? "Saving" : "Save"}</Button>
     </form>

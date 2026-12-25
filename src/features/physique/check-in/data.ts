@@ -29,7 +29,7 @@ export async function loadPeriod(db: Db, periodEnd: DateString) {
     db.from("body_weights").select("date, weight").gte("date", start).lte("date", periodEnd).then(must),
     db.from("workout_sets")
       .select("weight, reps, workouts!inner(date), exercises!inner(id, slug, name, primary_muscles, secondary_muscles)")
-      .eq("done", true).gte("workouts.date", addDays(start, -periodDays)).lte("workouts.date", periodEnd).then(must),
+      .eq("done", true).not("workouts.finished_at", "is", null).gte("workouts.date", addDays(start, -periodDays)).lte("workouts.date", periodEnd).then(must),
     db.from("workouts").select("id").not("finished_at", "is", null).gte("date", start).lte("date", periodEnd).then(must),
   ]);
   const lifts = sets.filter((s) => (mainLifts as readonly string[]).includes(s.exercises.slug)).map((s) => ({

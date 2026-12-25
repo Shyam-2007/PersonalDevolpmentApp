@@ -20,17 +20,17 @@ export async function GET() {
   const { db, userId } = await requireUser();
   const { today } = await getNow();
 
-  async function all(table: (typeof tables)[number]) {
+  async function pages(read: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>) {
     const rows: unknown[] = [];
     // The database returns at most 1,000 rows at a time.
     for (let from = 0; ; from += PAGE) {
-      const page: unknown[] = must(await db.from(table).select("*").order("id").range(from, from + PAGE - 1));
+      const page = must(await read(from, from + PAGE - 1));
       rows.push(...page);
       if (page.length < PAGE) return rows;
     }
   }
-  const data = Object.fromEntries(await Promise.all(tables.map(async (t) => [t, await all(t)] as const)));
-  const ownFoods = must(await db.from("foods").select("*").eq("owner_id", userId));
+  const data = Object.fromEntries(await Promise.all(tables.map(async (t) => [t, await pages((from, to) => db.from(t).select("*").order("id").range(from, to))] as const)));
+  const ownFoods = await pages((from, to) => db.from("foods").select("*").eq("owner_id", userId).order("id").range(from, to));
   const exercises = must(await db.from("exercises").select("id, name").order("id").limit(PAGE));
   const body = { exported_on: today, note: "Progress photos are not included. Exercise names are listed so workouts can be read.", ...data, own_foods: ownFoods, exercises };
   return new Response(JSON.stringify(body, null, 2), {

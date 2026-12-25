@@ -13,11 +13,11 @@ import { SleepForm, type NightTimes } from "./sleep-form";
 type Goal = { from: number; to: number };
 
 /** Asked in the morning, at the top of Home, until last night is logged. */
-export function SleepQuestion({ nights }: { nights: NightTimes[] }) {
+export function SleepQuestion({ nights, known }: { nights: NightTimes[]; /** False when no night was ever logged. */ known: boolean }) {
   return (
     <Card>
       <h2 className="text-head font-semibold">How did you sleep?</h2>
-      <p className="text-muted">These are your last times. Save them, or change them first.</p>
+      <p className="text-muted">{known ? "These are your last times. Save them, or change them first." : "These times are only a starting point. Change them to yours first."}</p>
       <SleepForm nights={nights.slice(0, 1)} />
     </Card>
   );

@@ -30,6 +30,13 @@ export async function readTarget(date: DateString) {
   return targetOn(await db.from("targets").select("*").lte("start_date", date).then(must), date);
 }
 
+/** The target each day had, because a change never rewrites the days before it. */
+export async function readTargets(dates: DateString[]) {
+  const { db } = await requireUser();
+  const rows = await db.from("targets").select("*").lte("start_date", dates.reduce((a, b) => (a > b ? a : b))).then(must);
+  return new Map(dates.map((date) => [date, targetOn(rows, date)]));
+}
+
 /** Weigh-ins from the last `days` days, oldest first. */
 export async function readWeights(today: DateString, days: number) {
   const { db } = await requireUser();
