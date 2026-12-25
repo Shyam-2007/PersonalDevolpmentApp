@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { loadTemplate } from "@/features/physique/workout/data";
+import { loadTemplate } from "@/lib/physique/workout/data";
 import { TemplateEditor } from "@/features/physique/workout/template-editor";
 
 export default async function TemplatePage({ params }: PageProps<"/physique/workout/templates/[id]">) {

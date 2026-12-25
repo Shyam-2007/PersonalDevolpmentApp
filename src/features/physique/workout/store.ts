@@ -1,5 +1,5 @@
 import type { ActionResult } from "@/lib/db/result";
-import { DEFAULT_REST, type Exercise, type Previous, type SetRow, type Workout } from "./rules";
+import { DEFAULT_REST, type Exercise, type Previous, type SetRow, type Workout } from "@/lib/physique/workout/rules";
 import { afterSave, combine, draftKey, isPending, mergeSets, nothingPending, readDraft, type Draft, type Pending } from "./sync";
 
 export type SaveInput = {

@@ -1,5 +1,5 @@
 import { ActiveWorkout } from "@/features/physique/workout/active-workout";
-import { loadWorkoutPage } from "@/features/physique/workout/data";
+import { loadWorkoutPage } from "@/lib/physique/workout/data";
 import { StartScreen } from "@/features/physique/workout/start-screen";
 
 export default async function WorkoutPage() {

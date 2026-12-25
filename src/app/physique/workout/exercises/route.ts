@@ -1,4 +1,4 @@
-import { loadExercises } from "@/features/physique/workout/data";
+import { loadExercises } from "@/lib/physique/workout/data";
 import { requireUser } from "@/lib/db/server";
 
 /** The exercise list for the search sheet. The browser keeps it for a day. */

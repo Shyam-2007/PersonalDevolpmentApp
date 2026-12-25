@@ -19,7 +19,7 @@ function Header({ title, subtitle, actions, back, onMenu }: Common & { back?: { 
         <div className="min-w-0">
           <h1 className="text-title font-semibold break-words">
             {onMenu ? (
-              <button type="button" onClick={onMenu} aria-haspopup="dialog" className="-my-1.5 inline-flex min-h-11 items-center gap-1.5 text-left">
+              <button type="button" onClick={onMenu} aria-haspopup="dialog" className="relative inline-flex items-center gap-1.5 text-left after:absolute after:-inset-x-1 after:-inset-y-1.5">
                 {title}<Icon name="down" className="text-muted" />
               </button>
             ) : title}

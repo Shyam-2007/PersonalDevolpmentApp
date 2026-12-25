@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
 import { useSave } from "@/components/ui/use-save";
-import { startWorkout } from "./actions";
+import { startWorkout } from "@/lib/physique/workout/start";
 
 /** Starts a workout, or opens the running one, and goes to the Workout page. */
 export function StartWorkoutButton({ templateId, children = "Start", errorClassName, ...props }: {

@@ -34,7 +34,7 @@ test("the bars and sheets work on every page", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/physique");
-  await page.getByRole("button", { name: "Today" }).click();
+  await page.getByRole("button", { name: "Friday" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL("/");
 

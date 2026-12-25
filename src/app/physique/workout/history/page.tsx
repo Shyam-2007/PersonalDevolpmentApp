@@ -1,9 +1,9 @@
 import { PageHeader } from "@/components/shell/page-header";
 import { Card, EmptyState } from "@/components/ui/card";
 import { Column, Columns, Page } from "@/components/ui/page";
-import { loadHistory } from "@/features/physique/workout/data";
+import { loadHistory } from "@/lib/physique/workout/data";
 import { RecordRow, WorkoutRow } from "@/features/physique/workout/history";
-import { personalRecords } from "@/features/physique/workout/rules";
+import { personalRecords } from "@/lib/physique/workout/rules";
 import { ShowMore } from "@/features/physique/workout/show-more";
 import { ButtonLink } from "@/components/ui/button";
 

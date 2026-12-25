@@ -44,24 +44,6 @@ export async function checkCanvasNow() {
   return runAction(() => syncCanvas({ onlyIfDue: false }));
 }
 
-export async function setStepDone(stepId: string, done: boolean) {
-  return runAction(async () => {
-    const { db } = await requireUser();
-    const { today, instant } = await getNow();
-    const step = await db.from("assignment_steps").select("id, planned_date, done_at, assignments(done_at)").eq("id", id(stepId)).maybeSingle().then(check);
-    if (!step) throw new UserError("That step is not there any more. Reload the page.");
-    if (step.assignments?.done_at) throw new UserError("This assignment is finished. Undo that first.");
-    if (Boolean(step.done_at) !== done) {
-      await db.from("assignment_steps").update(done
-        // A step that had no day was done today.
-        ? { done_at: instant.toISOString(), done_with_assignment: false, planned_date: step.planned_date ?? today }
-        : { done_at: null, done_with_assignment: false }).eq("id", step.id).then(check);
-    }
-    await spreadAndShow(db);
-    return null;
-  });
-}
-
 type StepInput = { title: string; minutes: number; /** Empty lets the app pick the day. */ day: string };
 
 export async function addStep(assignmentId: string, input: StepInput) {

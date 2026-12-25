@@ -5,11 +5,11 @@ import { Card, CardHeader, EmptyState, PastelCard } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { Column, Columns, Page } from "@/components/ui/page";
 import type { DateString } from "@/lib/dates";
-import type { StartData } from "./data";
+import type { StartData } from "@/lib/physique/workout/data";
 import { dayName, RecordRow, WorkoutRow } from "./history";
 import { LeftoverChanges } from "./leftover";
-import { inWeekOf, lastDone, nextTemplate, personalRecords, weeklySets, type Template } from "./rules";
-import { StartWorkoutButton } from "./start-button";
+import { inWeekOf, lastDone, nextTemplate, personalRecords, weeklySets, type Template } from "@/lib/physique/workout/rules";
+import { StartWorkoutButton } from "@/components/physique/start-button";
 import { WeeklySets } from "./weekly-sets";
 
 const exerciseCount = (t: Template) => `${t.items.length} ${t.items.length === 1 ? "exercise" : "exercises"}`;

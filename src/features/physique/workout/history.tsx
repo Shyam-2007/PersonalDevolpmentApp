@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { mediumDate, type DateString } from "@/lib/dates";
-import { formatNumber, formatSet, type Exercise, type PersonalRecord, type Workout } from "./rules";
+import { formatNumber, formatSet, type Exercise, type PersonalRecord, type Workout } from "@/lib/physique/workout/rules";
 
 /** "Fri, Feb 12", with the year when it is another one. */
 export const dayName = (date: DateString, today: DateString) =>

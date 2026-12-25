@@ -10,7 +10,8 @@ import { useNotice } from "@/components/ui/notice";
 import { Sheet } from "@/components/ui/sheet";
 import { TickRow } from "@/components/ui/tick-row";
 import { useSave } from "@/components/ui/use-save";
-import { addStep, deleteStep, restoreStep, saveStep, setStepDone } from "./actions";
+import { addStep, deleteStep, restoreStep, saveStep } from "./actions";
+import { setStepDone } from "@/lib/plan/actions";
 
 export type DetailStep = { id: string; title: string; minutes: number; position: number; detail: string; day: string | null; movedByHand: boolean; done: boolean };
 

@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/card";
 import { SelectInput, TextInput } from "@/components/ui/fields";
 import { FormError } from "@/components/ui/form-error";
 import { Sheet } from "@/components/ui/sheet";
-import { capital, equipmentName, searchExercises, type Exercise } from "./rules";
+import { capital, equipmentName, searchExercises, type Exercise } from "@/lib/physique/workout/rules";
 
 let loaded: Exercise[] | null = null;
 let loading: Promise<Exercise[]> | null = null;

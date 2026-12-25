@@ -1,4 +1,4 @@
-import type { Exercise, SetRow } from "./rules";
+import type { Exercise, SetRow } from "@/lib/physique/workout/rules";
 
 // How unsaved changes on the phone and the saved workout come together. Pure, so it can be tested.
 

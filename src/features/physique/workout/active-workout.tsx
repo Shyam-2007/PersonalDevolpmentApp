@@ -13,11 +13,11 @@ import { Column, Columns, Page } from "@/components/ui/page";
 import { Sheet } from "@/components/ui/sheet";
 import { useSave } from "@/components/ui/use-save";
 import { discardWorkout, previousFor, saveWorkout } from "./actions";
-import type { ActiveData } from "./data";
+import type { ActiveData } from "@/lib/physique/workout/data";
 import { ExercisePicker, muscleLine, usePreloadedExercises } from "./picker";
 import {
   capital, countSets, equipmentName, formatNumber, formatSet, groupSets, needsWeight, parseNumber, type Exercise, type Previous, type SetRow,
-} from "./rules";
+} from "@/lib/physique/workout/rules";
 import { WorkoutStore } from "./store";
 import { MuscleBar } from "./weekly-sets";
 

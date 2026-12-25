@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { capital, formatNumber, MAIN_MUSCLES, WEEKLY_GOAL } from "./rules";
+import { capital, formatNumber, MAIN_MUSCLES, WEEKLY_GOAL } from "@/lib/physique/workout/rules";
 
 export function MuscleBar({ name, sets }: { name: string; sets: number }) {
   const text = `${formatNumber(sets)} of ${WEEKLY_GOAL.min} to ${WEEKLY_GOAL.max} sets`;

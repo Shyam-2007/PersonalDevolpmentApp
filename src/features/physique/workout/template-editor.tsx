@@ -14,7 +14,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { useSave } from "@/components/ui/use-save";
 import { deleteTemplate, saveTemplate } from "./actions";
 import { ExercisePicker, muscleLine, usePreloadedExercises } from "./picker";
-import { DEFAULT_REST, type Exercise, type Template } from "./rules";
+import { DEFAULT_REST, type Exercise, type Template } from "@/lib/physique/workout/rules";
 
 type Item = { id: string; exerciseId: string; sets: string; min: string; max: string; rest: number };
 const back = "/physique/workout";

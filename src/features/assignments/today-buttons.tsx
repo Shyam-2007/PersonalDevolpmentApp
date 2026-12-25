@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { useNotice } from "@/components/ui/notice";
 import { useSave } from "@/components/ui/use-save";
-import { doOneFromTomorrow, setStepDone } from "./actions";
+import { setStepDone } from "@/lib/plan/actions";
+import { doOneFromTomorrow } from "./actions";
 
 export function DoneButton({ stepId, title }: { stepId: string; title: string }) {
   const { save, saving, error } = useSave();

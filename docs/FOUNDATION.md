@@ -54,6 +54,9 @@ Colors are Tailwind classes named after the tokens in section 5: `bg-card`, `tex
 The + button and the "Log something" sheet go to these addresses. The page that owns one opens the matching form, then drops the query when it closes:
 `/physique/food?add=1`, `/physique?log=water`, `/physique?log=weight`, `/physique/workout`, `/?log=sleep`, `/assignments#today`, `/philosophy?log=pages`, `/philosophy/ideas?new=idea`, `/honors/board?new=task`.
 
+- `assignments` and `physique` pages are finished: read them as examples of how pages, actions and tests are written here.
+- `screenshot()` already makes the window as tall as the page, so the bar sits at the end.
+
 ## Tests and pictures
 
 - `signInAs(page, "food")` in `e2e/test-user.ts` makes a new user with sample data from `supabase/seed/sample.ts`, signs in, and sets the clock to 5 PM on Friday, February 12, 2027, the day in the mockups. `{ sample: false }` is a first visit, `{ now }` another time. It returns `db` for reading or adding rows.

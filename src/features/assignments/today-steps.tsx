@@ -2,7 +2,7 @@
 
 import { Card, CardHeader } from "@/components/ui/card";
 import { TickRow } from "@/components/ui/tick-row";
-import { setStepDone } from "./actions";
+import { setStepDone } from "@/lib/plan/actions";
 
 export type StepLine = { id: string; title: string; detail: string; minutes: number; done: boolean };
 

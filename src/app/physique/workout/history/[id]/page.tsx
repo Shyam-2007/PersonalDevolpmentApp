@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/shell/page-header";
 import { Page } from "@/components/ui/page";
-import { loadPastWorkout } from "@/features/physique/workout/data";
+import { loadPastWorkout } from "@/lib/physique/workout/data";
 import { dayName, PastWorkout, workoutNumbers } from "@/features/physique/workout/history";
-import { formatNumber, groupSets } from "@/features/physique/workout/rules";
+import { formatNumber, groupSets } from "@/lib/physique/workout/rules";
 
 export default async function PastWorkoutPage({ params }: PageProps<"/physique/workout/history/[id]">) {
   const data = await loadPastWorkout((await params).id);

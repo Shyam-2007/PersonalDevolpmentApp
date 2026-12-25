@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import type { SetRow, Workout } from "./rules";
+import type { SetRow, Workout } from "@/lib/physique/workout/rules";
 import { WorkoutStore, type SaveInput, type SaveWorkout } from "./store";
 import { afterSave, combine, draftKey, mergeSets, nothingPending, placeSets, readDraft, type Pending } from "./sync";
 
