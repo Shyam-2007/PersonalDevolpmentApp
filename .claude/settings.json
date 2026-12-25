@@ -1,0 +1,17 @@
+{
+  "worktree": { "baseRef": "head" },
+  "disableClaudeAiConnectors": true,
+  "permissions": {
+    "deny": [
+      "Bash(git push *)",
+      "Bash(vercel *)",
+      "Bash(npx vercel *)",
+      "Bash(supabase login *)",
+      "Bash(supabase link *)",
+      "Bash(supabase db push *)",
+      "Bash(npx supabase login *)",
+      "Bash(npx supabase link *)",
+      "Bash(npx supabase db push *)"
+    ]
+  }
+}

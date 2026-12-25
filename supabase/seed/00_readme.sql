@@ -1,0 +1,1 @@
+-- Seed files in this folder run in name order on `npm run db:reset`. Fake data only.
